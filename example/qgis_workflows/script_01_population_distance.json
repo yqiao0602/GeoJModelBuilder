@@ -1,0 +1,87 @@
+{
+  "id": "wf_script_01",
+  "name": "centroids → distance matrix",
+  "description": "对美国各州人口普查区 shapefile 计算要素质心，以同一图层为输入和目标计算普查区之间的空间距离矩阵，用于构建邻接图。\n来源: script_01.py | 步数: 2 (JSONL记录3步, native:reprojectlayer 在源码中被注释未执行)",
+  "processes": [
+    {
+      "id": "proc_1",
+      "algorithm": "native:centroids",
+      "inputs": [
+        {
+          "id": "INPUT",
+          "name": "INPUT",
+          "value": "州人口普查区矢量图层"
+        },
+        {
+          "id": "ALL_PARTS",
+          "name": "ALL_PARTS",
+          "value": "False"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "OUTPUT",
+          "name": "OUTPUT",
+          "value": "{abbr}_centers.shp"
+        }
+      ]
+    },
+    {
+      "id": "proc_2",
+      "algorithm": "qgis:distancematrix",
+      "inputs": [
+        {
+          "id": "INPUT",
+          "name": "INPUT",
+          "value": "centroids输出"
+        },
+        {
+          "id": "INPUT_FIELD",
+          "name": "INPUT_FIELD",
+          "value": "GEOID20"
+        },
+        {
+          "id": "TARGET",
+          "name": "TARGET",
+          "value": "centroids输出（同一图层）"
+        },
+        {
+          "id": "TARGET_FIELD",
+          "name": "TARGET_FIELD",
+          "value": "GEOID20"
+        },
+        {
+          "id": "MATRIX_TYPE",
+          "name": "MATRIX_TYPE",
+          "value": "1 (Standard)"
+        },
+        {
+          "id": "NEAREST_POINTS",
+          "name": "NEAREST_POINTS",
+          "value": "0"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "OUTPUT",
+          "name": "OUTPUT",
+          "value": "{abbr}_d.csv"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "sourceProcess": "proc_1",
+      "sourceVariable": "OUTPUT",
+      "targetProcess": "proc_2",
+      "targetVariable": "INPUT"
+    },
+    {
+      "sourceProcess": "proc_1",
+      "sourceVariable": "OUTPUT",
+      "targetProcess": "proc_2",
+      "targetVariable": "TARGET"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "wf_script_20",
+  "name": "raster threshold → polygonize → buffer → simplify → smooth → multipart → fix",
+  "description": "DEM 栅格按阈值二值化后转矢量多边形，经微缓冲区修复拓扑、简化、平滑、拆分多部件、修复自相交，输出干净矢量面。用于河流地貌分析。\n来源: script_20.py | 步数: 7 | 仓库: Riverscapes/QRiS | Stars: 7",
+
+  "steps": [
+    {
+      "id": "s1",
+      "algorithm": "gdal:rastercalculator",
+      "params": { "INPUT_A": "DEM栅格路径", "BAND_A": 1, "FORMULA": "(A <= threshold)" },
+      "outputs": ["OUTPUT"]
+    },
+    {
+      "id": "s2",
+      "algorithm": "gdal:polygonize",
+      "params": { "INPUT": null, "BAND": 1, "FIELD": "DN", "EIGHT_CONNECTEDNESS": false },
+      "outputs": ["OUTPUT"]
+    },
+    {
+      "id": "s3",
+      "algorithm": "native:buffer",
+      "params": { "INPUT": null, "DISTANCE": 0.000001, "SEGMENTS": 5 },
+      "outputs": ["OUTPUT"]
+    },
+    {
+      "id": "s4",
+      "algorithm": "native:simplifygeometries",
+      "params": { "INPUT": null, "METHOD": 0, "TOLERANCE": 0.00008 },
+      "outputs": ["OUTPUT"]
+    },
+    {
+      "id": "s5",
+      "algorithm": "native:smoothgeometry",
+      "params": { "INPUT": null, "ITERATIONS": 1, "OFFSET": 0.25, "MAX_ANGLE": 180 },
+      "outputs": ["OUTPUT"]
+    },
+    {
+      "id": "s6",
+      "algorithm": "native:multiparttosingleparts",
+      "params": { "INPUT": null },
+      "outputs": ["OUTPUT"]
+    },
+    {
+      "id": "s7",
+      "algorithm": "native:fixgeometries",
+      "params": { "INPUT": null },
+      "outputs": ["OUTPUT"]
+    }
+  ],
+
+  "links": [
+    { "sourceProcess": "s1", "sourceVariable": "OUTPUT", "targetProcess": "s2", "targetVariable": "INPUT" },
+    { "sourceProcess": "s2", "sourceVariable": "OUTPUT", "targetProcess": "s3", "targetVariable": "INPUT" },
+    { "sourceProcess": "s3", "sourceVariable": "OUTPUT", "targetProcess": "s4", "targetVariable": "INPUT" },
+    { "sourceProcess": "s4", "sourceVariable": "OUTPUT", "targetProcess": "s5", "targetVariable": "INPUT" },
+    { "sourceProcess": "s5", "sourceVariable": "OUTPUT", "targetProcess": "s6", "targetVariable": "INPUT" },
+    { "sourceProcess": "s6", "sourceVariable": "OUTPUT", "targetProcess": "s7", "targetVariable": "INPUT" }
+  ]
+}

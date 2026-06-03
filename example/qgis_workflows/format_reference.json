@@ -1,0 +1,92 @@
+{
+  "_comment": "QGIS算子链工作流模板 — 字段设计与 WPS 2.0 / CWL v1.2 对照",
+  "id": "wf_script_01",
+  "_id": "整个工作流的唯一标识",
+  "name": "centroids → distance matrix",
+  "_name": "工作流名称，用 → 串起各步骤的算法",
+  "description": "对美国各州人口普查区 shapefile 计算要素质心，以同一图层为输入和目标计算普查区之间的空间距离矩阵，用于构建邻接图。\n来源: script_01.py | 步数: 2",
+  "_description": "工作流说明，可放来源文件、步数、仓库名等",
+  "processes": [
+    {
+      "_process": "一个处理步骤 = WPS 2.0 的 Execute 调用 = CWL 的一个 step",
+      "id": "proc_1",
+      "_id": "这一步的唯一标识，下面的 links 通过它引用这一步",
+      "Identifier": "native:centroids",
+      "_Identifier": "要执行的 QGIS 算子 ID。命名对齐 WPS 2.0 规范的 ows:Identifier",
+      "inputs": [
+        "_inputs: 该算子的所有输入参数列表，每个 {} 是一个参数",
+        {
+          "id": "INPUT",
+          "_": "参数名=INPUT，没有 value → 值由 links 从上游步骤传入"
+        },
+        {
+          "id": "ALL_PARTS",
+          "value": false,
+          "_": "参数名=ALL_PARTS，value=false 表示源码中硬编码为 false"
+        }
+      ],
+      "outputs": [
+        "_outputs: 该算子的所有输出参数列表",
+        {
+          "id": "OUTPUT",
+          "value": "{abbr}_centers.shp",
+          "_": "参数名=OUTPUT，value 是源码中指定的输出文件路径模板"
+        }
+      ]
+    },
+    {
+      "id": "proc_2",
+      "Identifier": "qgis:distancematrix",
+      "inputs": [
+        {
+          "id": "INPUT"
+        },
+        {
+          "id": "INPUT_FIELD",
+          "value": "GEOID20"
+        },
+        {
+          "id": "TARGET"
+        },
+        {
+          "id": "TARGET_FIELD",
+          "value": "GEOID20"
+        },
+        {
+          "id": "MATRIX_TYPE",
+          "value": 1
+        },
+        {
+          "id": "NEAREST_POINTS",
+          "value": 0
+        }
+      ],
+      "outputs": [
+        {
+          "id": "OUTPUT",
+          "value": "{abbr}_d.csv"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "_link": "一条数据流连接 = 上游步骤.输出参数 → 下游步骤.输入参数，等同于 CWL 中 in[param].source = 'step/output'",
+      "sourceProcess": "proc_1",
+      "_sourceProcess": "上游步骤的 id",
+      "sourceVariable": "OUTPUT",
+      "_sourceVariable": "上游步骤的输出参数名(对应 outputs[].id)",
+      "targetProcess": "proc_2",
+      "_targetProcess": "下游步骤的 id",
+      "targetVariable": "INPUT",
+      "_targetVariable": "下游步骤的输入参数名(对应 inputs[].id)"
+    },
+    {
+      "_link": "同一个输出(proc_1/OUTPUT)分叉连到 proc_2 的两个不同输入(INPUT 和 TARGET)",
+      "sourceProcess": "proc_1",
+      "sourceVariable": "OUTPUT",
+      "targetProcess": "proc_2",
+      "targetVariable": "TARGET"
+    }
+  ]
+}

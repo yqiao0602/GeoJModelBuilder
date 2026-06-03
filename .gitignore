@@ -1,0 +1,10 @@
+target/
+**/target/
+
+*.log
+*.stackdump
+
+.idea/
+.claude/
+
+*.iml
